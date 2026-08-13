@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+hvac_simulation_results.csv
+weather_scenario_comparison.csv
+
+.vscode/

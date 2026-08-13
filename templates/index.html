@@ -1,0 +1,1463 @@
+ <!-- <!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Building Energy Optimization Tool</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px;
+        }
+
+        .header {
+            background-color: #12355b;
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            margin-top: 0;
+            font-size: 36px;
+        }
+
+        .header p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .section {
+            background-color: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #12355b;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #333;
+        }
+
+        .inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 13px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #1d6fa5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #15577f;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #dceaf4;
+            font-weight: bold;
+        }
+
+        .graphs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .graph {
+            background-color: #fafafa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .graph img {
+            width: 100%;
+        }
+
+        li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .note {
+            background-color: #eef5fa;
+            border-left: 5px solid #1d6fa5;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #666;
+            padding: 30px;
+        }
+
+        @media (max-width: 800px) {
+
+            .inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .graphs {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+     HEADER 
+
+    <div class="header">
+
+        <h1>Building Energy Optimization Tool</h1>
+
+        <p>
+            A weather-driven building energy model that estimates HVAC
+            energy consumption, operating cost, and occupant comfort
+            under different building designs and climates.
+        </p>
+
+        <p>
+            Designed for preliminary engineering analysis and rapid
+            comparison of building performance.
+        </p>
+
+    </div>
+
+
+    PROJECT PURPOSE 
+
+    <div class="section">
+
+        <h2>Project Purpose</h2>
+
+        <p>
+            Early building design decisions can significantly affect
+            HVAC energy consumption and operating cost. Detailed
+            building simulations can be time-consuming, especially
+            during the early stages of design.
+        </p>
+
+        <p>
+            This tool provides a simplified engineering model that
+            allows users to quickly investigate how building geometry,
+            glazing area, thermostat settings, and climate affect
+            HVAC performance.
+        </p>
+
+        <div class="note">
+
+            <strong>Engineering question:</strong>
+
+            How do building design parameters and outdoor weather
+            conditions influence energy consumption, cost, and
+            occupant comfort?
+
+        </div>
+
+    </div>
+
+
+    INPUTS 
+
+    <div class="section">
+
+        <h2>Simulation Inputs</h2>
+
+        <form method="post">
+
+            <div class="inputs">
+
+                <div class="input-group">
+
+                    <label>
+                        Building Area (ft²)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="surface_area"
+                        value="{{ surface_area }}"
+                        min="500"
+                        step="100"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Window Area (ft²)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="window_area"
+                        value="{{ window_area }}"
+                        min="0"
+                        step="10"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Heating Setpoint (°F)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="heating_setpoint"
+                        value="{{ heating_setpoint }}"
+                        step="1"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Cooling Setpoint (°F)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="cooling_setpoint"
+                        value="{{ cooling_setpoint }}"
+                        step="1"
+                        required>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit">
+                Run Simulation
+            </button>
+
+        </form>
+
+    </div>
+
+
+    RESULTS 
+
+    <div class="section">
+
+        <h2>Simulation Results</h2>
+
+        <p>
+            The model retrieves current hourly weather data for
+            Atlanta, Boston, and San Francisco and evaluates HVAC
+            performance for each climate.
+        </p>
+
+        <div class="table-container">
+
+            {{ tables[0]|safe }}
+
+        </div>
+
+    </div>
+
+
+    GRAPHS 
+
+    <div class="section">
+
+        <h2>Performance Comparison</h2>
+
+        <div class="graphs">
+
+
+            <div class="graph">
+
+                <h3>Cooling Energy by City</h3>
+
+                <img
+                    src="{{ url_for('static', filename='cooling_energy.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Heating Energy by City</h3>
+
+                <img
+                    src="{{ url_for('static', filename='heating_energy.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Estimated HVAC Cost</h3>
+
+                <img
+                    src="{{ url_for('static', filename='cost.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Comfort Hours</h3>
+
+                <img
+                    src="{{ url_for('static', filename='comfort.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    ENGINEERING MODEL 
+
+    <div class="section">
+
+        <h2>Engineering Model</h2>
+
+        <p>
+            The simulation combines several simplified engineering
+            models:
+        </p>
+
+        <ul>
+
+            <li>
+                Conductive heat transfer through the building envelope
+            </li>
+
+            <li>
+                Solar heat gain through windows
+            </li>
+
+            <li>
+                Wind-dependent air infiltration
+            </li>
+
+            <li>
+                Indoor thermal mass response
+            </li>
+
+            <li>
+                HVAC heating and cooling control
+            </li>
+
+            <li>
+                HVAC efficiency using coefficient of performance (COP)
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    WORKFLOW 
+
+    <div class="section">
+
+        <h2>Simulation Workflow</h2>
+
+        <ol>
+
+            <li>
+                Retrieve hourly weather data from the Open-Meteo API.
+            </li>
+
+            <li>
+                Calculate conductive heat transfer through the building
+                envelope.
+            </li>
+
+            <li>
+                Calculate solar heat gain through glazing.
+            </li>
+
+            <li>
+                Estimate wind-driven infiltration losses.
+            </li>
+
+            <li>
+                Simulate indoor temperature using thermal mass.
+            </li>
+
+            <li>
+                Apply HVAC heating or cooling based on thermostat
+                setpoints.
+            </li>
+
+            <li>
+                Calculate energy consumption and estimated operating
+                cost.
+            </li>
+
+            <li>
+                Compare results across different climates.
+            </li>
+
+        </ol>
+
+    </div>
+
+
+    TECHNOLOGIES 
+
+    <div class="section">
+
+        <h2>Technologies</h2>
+
+        <ul>
+
+            <li>Python</li>
+
+            <li>Flask</li>
+
+            <li>Pandas</li>
+
+            <li>Matplotlib</li>
+
+            <li>REST API integration</li>
+
+            <li>Open-Meteo weather data</li>
+
+            <li>HTML / CSS</li>
+
+        </ul>
+
+    </div>
+
+
+    LIMITATIONS 
+
+    <div class="section">
+
+        <h2>Model Limitations</h2>
+
+        <ul>
+
+            <li>
+                Simplified heat-transfer equations are used.
+            </li>
+
+            <li>
+                The model represents a single-zone building.
+            </li>
+
+            <li>
+                HVAC efficiency is treated as constant.
+            </li>
+
+            <li>
+                Weather data represents a one-day forecast rather than
+                an annual weather file.
+            </li>
+
+            <li>
+                The model is intended for preliminary engineering
+                analysis rather than final HVAC design.
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <div class="footer">
+
+        Building Energy Optimization Tool<br>
+
+        Created by Julien Montmayeur<br>
+
+        Python • Flask • Pandas • Matplotlib • Open-Meteo API
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>  
+
+ -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Building Energy Optimization Tool</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        /* HERO */
+
+        .hero {
+            background: #1f3b64;
+            color: white;
+            padding: 48px;
+            border-radius: 0 0 14px 14px;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            margin: 0 0 14px;
+            font-size: 42px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            max-width: 1000px;
+            font-size: 19px;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        /* SECTIONS */
+
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 28px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+
+        h2 {
+            color: #1f3b64;
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        h3 {
+            color: #333;
+        }
+
+        /* PURPOSE */
+
+        .purpose-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .purpose-card {
+            background: #f5f8fb;
+            border-left: 5px solid #2c78b8;
+            padding: 20px;
+            border-radius: 7px;
+        }
+
+        .purpose-card strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 7px;
+        }
+
+        .question {
+            margin-top: 24px;
+            padding: 18px;
+            background: #eef5fa;
+            border-left: 5px solid #2c78b8;
+            font-size: 18px;
+        }
+
+        /* INPUTS */
+
+        .inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input {
+            padding: 11px;
+            font-size: 16px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+        }
+
+        input:focus {
+            outline: 2px solid #8bbde3;
+            border-color: #2c78b8;
+        }
+
+        .button-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 14px 26px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #1d6fa5;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #15577f;
+        }
+
+        .helper {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #dceaf4;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        /* GRAPHS */
+
+        .graphs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .graph {
+            background: #fafafa;
+            padding: 16px;
+            border-radius: 9px;
+            border: 1px solid #e1e5e8;
+        }
+
+        .graph h3 {
+            margin-top: 0;
+        }
+
+        .graph img {
+            width: 100%;
+            display: block;
+        }
+
+        /* INSIGHTS */
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .insight {
+            padding: 20px;
+            background: #f7f9fb;
+            border-radius: 8px;
+            border-top: 4px solid #2c78b8;
+        }
+
+        .insight strong {
+            display: block;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        /* WORKFLOW */
+
+        .workflow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .workflow-step {
+            padding: 17px;
+            background: #f7f9fb;
+            border-radius: 8px;
+        }
+
+        .workflow-step strong {
+            color: #1f3b64;
+        }
+
+        /* TECHNOLOGIES */
+
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tech-list li {
+            background: #e8f1f7;
+            padding: 9px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            color: #666;
+            padding: 30px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 800px) {
+
+            .container {
+                padding: 16px;
+            }
+
+            .hero {
+                padding: 30px 24px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .purpose-grid,
+            .inputs,
+            .graphs,
+            .insight-grid,
+            .workflow {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- HERO -->
+
+    <div class="hero">
+
+        <h1>Building Energy Optimization Tool</h1>
+
+        <p>
+            A weather-driven engineering model that estimates HVAC energy
+            consumption, operating cost, and occupant comfort under different
+            building designs and climates.
+        </p>
+
+        <p>
+            Change the building design and thermostat assumptions below,
+            run the model, and immediately see how the predicted performance
+            changes.
+        </p>
+
+    </div>
+
+
+    <!-- PURPOSE -->
+
+    <div class="section">
+
+        <h2>What This Tool Is For</h2>
+
+        <div class="purpose-grid">
+
+            <div class="purpose-card">
+
+                <strong>Design exploration</strong>
+
+                Test how building area and glazing area affect heating,
+                cooling, energy intensity, and estimated operating cost.
+
+            </div>
+
+
+            <div class="purpose-card">
+
+                <strong>Climate comparison</strong>
+
+                Run the same building design against current hourly weather
+                conditions in Atlanta, Boston, and San Francisco.
+
+            </div>
+
+
+            <div class="purpose-card">
+
+                <strong>Engineering tradeoffs</strong>
+
+                Examine the relationship between heat transfer, solar gain,
+                infiltration, thermostat settings, and HVAC demand.
+
+            </div>
+
+
+            <div class="purpose-card">
+
+                <strong>Rapid preliminary analysis</strong>
+
+                Use a lightweight model to explore early design decisions
+                before a more detailed building simulation is justified.
+
+            </div>
+
+        </div>
+
+
+        <div class="question">
+
+            <strong>Engineering question:</strong>
+
+            How do building design parameters and outdoor weather conditions
+            influence energy consumption, operating cost, and occupant comfort?
+
+        </div>
+
+    </div>
+
+
+    <!-- INPUTS -->
+
+    <div class="section">
+
+        <h2>Run a Design Scenario</h2>
+
+        <p>
+            Change one variable at a time to isolate its effect, or change
+            several variables to investigate a complete design scenario.
+        </p>
+
+
+        <form method="post">
+
+            <div class="inputs">
+
+
+                <div class="input-group">
+
+                    <label>Building Area (ft²)</label>
+
+                    <input
+                        type="number"
+                        name="surface_area"
+                        value="{{ surface_area }}"
+                        min="500"
+                        step="100"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>Window Area (ft²)</label>
+
+                    <input
+                        type="number"
+                        name="window_area"
+                        value="{{ window_area }}"
+                        min="0"
+                        step="10"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>Heating Setpoint (°F)</label>
+
+                    <input
+                        type="number"
+                        name="heating_setpoint"
+                        value="{{ heating_setpoint }}"
+                        step="1"
+                        required>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>Cooling Setpoint (°F)</label>
+
+                    <input
+                        type="number"
+                        name="cooling_setpoint"
+                        value="{{ cooling_setpoint }}"
+                        step="1"
+                        required>
+
+                </div>
+
+            </div>
+
+
+            <div class="button-row">
+
+                <button type="submit">
+                    Run Simulation
+                </button>
+
+                <span class="helper">
+                    Results and graphs update after each run.
+                </span>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="section">
+
+        <h2>Climate Comparison</h2>
+
+        <p>
+            The table below shows the predicted performance of the selected
+            building design under the current one-day weather scenarios.
+            Energy intensity and cost intensity are included so designs of
+            different sizes can be compared more fairly.
+        </p>
+
+
+        <div class="table-container">
+
+            {{ tables[0]|safe }}
+
+        </div>
+
+    </div>
+
+
+    <!-- GRAPHS -->
+
+    <div class="section">
+
+        <h2>Performance Comparison</h2>
+
+        <p>
+            These charts turn the simulation output into engineering
+            comparisons that can be inspected at a glance.
+        </p>
+
+
+        <div class="graphs">
+
+
+            <div class="graph">
+
+                <h3>Cooling Energy by City</h3>
+
+                <img
+                    src="{{ url_for('static', filename='cooling_energy.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Heating Energy by City</h3>
+
+                <img
+                    src="{{ url_for('static', filename='heating_energy.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Estimated HVAC Cost</h3>
+
+                <img
+                    src="{{ url_for('static', filename='cost.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Comfort Hours</h3>
+
+                <img
+                    src="{{ url_for('static', filename='comfort.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>Energy Intensity</h3>
+
+                <img
+                    src="{{ url_for('static', filename='energy_intensity.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+            <div class="graph">
+
+                <h3>HVAC Cost Intensity</h3>
+
+                <img
+                    src="{{ url_for('static', filename='cost_intensity.png') }}?v={{ cache_buster }}">
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- WHY RESULTS MATTER -->
+
+    <div class="section">
+
+        <h2>How to Read the Results</h2>
+
+
+        <div class="insight-grid">
+
+
+            <div class="insight">
+
+                <strong>Building Area</strong>
+
+                Increasing exposed area changes conductive heat transfer.
+                Compare runs with different areas to see how envelope size
+                affects HVAC demand.
+
+            </div>
+
+
+            <div class="insight">
+
+                <strong>Window Area</strong>
+
+                Larger glazing area changes solar heat gain. This can shift
+                the balance between heating and cooling demand depending on
+                the weather scenario.
+
+            </div>
+
+
+            <div class="insight">
+
+                <strong>Thermostat Settings</strong>
+
+                Heating and cooling setpoints change the temperature range
+                that the HVAC system must maintain.
+
+            </div>
+
+
+            <div class="insight">
+
+                <strong>Climate</strong>
+
+                The same building can perform very differently in different
+                weather conditions because outdoor temperature, wind, and
+                solar radiation change the heat balance.
+
+            </div>
+
+
+            <div class="insight">
+
+                <strong>Energy Intensity</strong>
+
+                Total kWh alone favors smaller buildings. kWh per square foot
+                provides an additional way to compare building performance.
+
+            </div>
+
+
+            <div class="insight">
+
+                <strong>Cost Intensity</strong>
+
+                Cost per square foot gives another normalized measure of
+                operating performance.
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ENGINEERING MODEL -->
+
+    <div class="section">
+
+        <h2>Engineering Model</h2>
+
+        <p>
+            The simulation represents a simplified single-zone building and
+            combines several physical effects into an hourly heat balance.
+        </p>
+
+
+        <ul>
+
+            <li>
+                Conductive heat transfer through the building envelope
+            </li>
+
+            <li>
+                Solar heat gain through glazing
+            </li>
+
+            <li>
+                Wind-dependent air infiltration
+            </li>
+
+            <li>
+                Indoor thermal mass response
+            </li>
+
+            <li>
+                HVAC heating and cooling control
+            </li>
+
+            <li>
+                HVAC efficiency using coefficient of performance (COP)
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <!-- WORKFLOW -->
+
+    <div class="section">
+
+        <h2>Simulation Workflow</h2>
+
+
+        <div class="workflow">
+
+
+            <div class="workflow-step">
+
+                <strong>1. Weather input</strong><br>
+
+                Retrieve hourly temperature, wind speed, and solar radiation
+                from the Open-Meteo API.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>2. Envelope heat transfer</strong><br>
+
+                Calculate conductive heat transfer using the building surface
+                area and overall U-value.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>3. Solar gain</strong><br>
+
+                Estimate heat entering through windows using solar radiation,
+                glazing area, and SHGC.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>4. Infiltration</strong><br>
+
+                Estimate wind-dependent infiltration losses using air changes
+                per hour and building volume.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>5. Thermal response</strong><br>
+
+                Update indoor temperature using the building thermal-mass
+                approximation.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>6. HVAC control</strong><br>
+
+                Apply heating or cooling when indoor temperature leaves the
+                selected thermostat range.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>7. Performance metrics</strong><br>
+
+                Calculate energy use, peak load, comfort hours, operating cost,
+                and normalized energy intensity.
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <strong>8. Climate comparison</strong><br>
+
+                Repeat the process for Atlanta, Boston, and San Francisco and
+                visualize the results.
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- TECHNOLOGIES -->
+
+    <div class="section">
+
+        <h2>Technical Implementation</h2>
+
+
+        <ul class="tech-list">
+
+            <li>Python</li>
+            <li>Flask</li>
+            <li>Pandas</li>
+            <li>Matplotlib</li>
+            <li>REST API</li>
+            <li>Open-Meteo</li>
+            <li>HTML</li>
+            <li>CSS</li>
+
+        </ul>
+
+
+        <p>
+
+            The project combines numerical modeling, API integration, data
+            processing, visualization, and a web interface into one
+            engineering application.
+
+        </p>
+
+    </div>
+
+
+    <!-- LIMITATIONS -->
+
+    <div class="section">
+
+        <h2>Model Limitations</h2>
+
+
+        <ul>
+
+            <li>
+                Simplified heat-transfer equations are used.
+            </li>
+
+            <li>
+                The model represents a single-zone building.
+            </li>
+
+            <li>
+                HVAC efficiency is treated as constant.
+            </li>
+
+            <li>
+                Weather data represents a one-day forecast rather than an
+                annual weather file.
+            </li>
+
+            <li>
+                Building volume and several material properties are currently
+                simplified assumptions.
+            </li>
+
+            <li>
+                The model is intended for preliminary engineering analysis,
+                not final HVAC design.
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        Building Energy Optimization Tool<br>
+
+        Created by Julien Montmayeur<br>
+
+        Python • Flask • Pandas • Matplotlib • Open-Meteo API
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>
+
+
