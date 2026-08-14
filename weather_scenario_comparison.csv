@@ -1,0 +1,4 @@
+City,Heating Energy,Cooling Energy,Comfort Hours,Peak Heating,Peak Cooling,Peak Indoor Temp,Min Indoor Temp,Peak Load,Heating kWh,Cooling kWh,Total kWh,Estimated Cost,kWh / ft²,Cost / ft²
+Atlanta,0.0,89282.69,14,0.0,6750.0,79.04,70.65,56256.75,0.0,26.17,26.17,3.93,0.013,0.002
+Boston,0.0,67500.0,14,0.0,6750.0,76.21,70.3,48463.73,0.0,19.78,19.78,2.97,0.01,0.001
+San Francisco,11755.95,20250.0,21,2818.98,6750.0,73.25,68.0,42447.83,3.45,5.93,9.38,1.41,0.005,0.001
