@@ -1086,70 +1086,71 @@
 
         <div class="graphs">
 
+    <div class="graph">
 
-            <div class="graph">
+        <h3>Cooling Energy by City</h3>
 
-                <h3>Cooling Energy by City</h3>
-
-                <img
-                    src="{{ url_for('static', filename='cooling_energy.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-            <div class="graph">
-
-                <h3>Heating Energy by City</h3>
-
-                <img
-                    src="{{ url_for('static', filename='heating_energy.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-            <div class="graph">
-
-                <h3>Estimated HVAC Cost</h3>
-
-                <img
-                    src="{{ url_for('static', filename='cost.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-            <div class="graph">
-
-                <h3>Comfort Hours</h3>
-
-                <img
-                    src="{{ url_for('static', filename='comfort.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-            <div class="graph">
-
-                <h3>Energy Intensity</h3>
-
-                <img
-                    src="{{ url_for('static', filename='energy_intensity.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-            <div class="graph">
-
-                <h3>HVAC Cost Intensity</h3>
-
-                <img
-                    src="{{ url_for('static', filename='cost_intensity.png') }}?v={{ cache_buster }}">
-
-            </div>
-
-
-        </div>
+        <img
+            src="{{ url_for('static', filename=cooling_graph) }}"
+            alt="Cooling Energy by City">
 
     </div>
+
+
+    <div class="graph">
+
+        <h3>Heating Energy by City</h3>
+
+        <img
+            src="{{ url_for('static', filename=heating_graph) }}"
+            alt="Heating Energy by City">
+
+    </div>
+
+
+    <div class="graph">
+
+        <h3>Estimated HVAC Cost</h3>
+
+        <img
+            src="{{ url_for('static', filename=cost_graph) }}"
+            alt="Estimated HVAC Cost by City">
+
+    </div>
+
+
+    <div class="graph">
+
+        <h3>Comfort Hours</h3>
+
+        <img
+            src="{{ url_for('static', filename=comfort_graph) }}"
+            alt="Comfort Hours by City">
+
+    </div>
+
+
+    <div class="graph">
+
+        <h3>Energy Intensity</h3>
+
+        <img
+            src="{{ url_for('static', filename=energy_intensity_graph) }}"
+            alt="Energy Intensity by City">
+
+    </div>
+
+
+    <div class="graph">
+
+        <h3>HVAC Cost Intensity</h3>
+
+        <img
+            src="{{ url_for('static', filename=cost_intensity_graph) }}"
+            alt="HVAC Cost Intensity by City">
+
+    </div>
+</div>
 
 
     <!-- WHY RESULTS MATTER -->
